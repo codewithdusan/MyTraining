@@ -4,17 +4,27 @@
 :root {
   font-family: 'Inter', sans-serif;
   color: #FFFFFF;
-  background: #090A0C;
+  background: #090D16;
 
-  --bg: #090A0C;
-  --sidebar: #101114;
-  --card: #17191D;
-  --card-hover: #202329;
-  --silver: #C0C6D0;
-  --silver-muted: #737B87;
+  /* Main colors */
+  --bg: #090D16;
+  --sidebar: #101827;
+  --card: #151F30;
+  --card-hover: #1C2A3F;
+
+  /* Blue accent */
+  --blue: #3B82F6;
+  --blue-light: #60A5FA;
+  --blue-dark: #1D4ED8;
+  --blue-soft: rgba(59, 130, 246, 0.12);
+
+  /* Text */
   --text: #FFFFFF;
-  --muted: #858D99;
-  --border: rgba(192, 198, 208, 0.10);
+  --muted: #94A3B8;
+  --muted-light: #64748B;
+
+  /* Borders */
+  --border: rgba(148, 163, 184, 0.12);
 }
 
 * {
@@ -23,13 +33,22 @@
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
   background: var(--bg);
+  color: var(--text);
 }
 
-button, input, textarea {
+button,
+input,
+textarea,
+select {
   font: inherit;
 }
 
@@ -42,11 +61,13 @@ button:disabled {
   opacity: 0.45;
 }
 
-input, textarea {
+input,
+textarea,
+select {
   color: var(--text);
 }
 
 ::selection {
-  background: #737B87;
-  color: white;
+  background: var(--blue);
+  color: #FFFFFF;
 }

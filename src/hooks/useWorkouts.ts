@@ -26,30 +26,28 @@ export function useWorkouts() {
     muscleGroups: string[],
     notes: string,
   ) => {
-    const existingWorkout = workouts.find(
-      (workout) => workout.date === date,
-    )
+    setWorkouts((current) => {
+      const existingWorkout = current.find(
+        (workout) => workout.date === date,
+      )
 
-    if (existingWorkout) {
-      setWorkouts((current) =>
-        current.map((workout) =>
+      if (existingWorkout) {
+        return current.map((workout) =>
           workout.date === date
             ? { ...workout, muscleGroups, notes }
             : workout,
-        ),
-      )
+        )
+      }
 
-      return
-    }
+      const newWorkout: Workout = {
+        id: crypto.randomUUID(),
+        date,
+        muscleGroups,
+        notes,
+      }
 
-    const newWorkout: Workout = {
-      id: crypto.randomUUID(),
-      date,
-      muscleGroups,
-      notes,
-    }
-
-    setWorkouts((current) => [...current, newWorkout])
+      return [...current, newWorkout]
+    })
   }
 
   const deleteWorkout = (date: string) => {
@@ -62,10 +60,77 @@ export function useWorkouts() {
     return workouts.find((workout) => workout.date === date) ?? null
   }
 
+  const exportBackup = () => {
+    const backup = {
+      app: 'Training Tracker',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      workouts,
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json' },
+    )
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    link.href = url
+    link.download = `training-tracker-backup-${new Date()
+      .toISOString()
+      .slice(0, 10)}.json`
+
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const importBackup = (file: File): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.onload = () => {
+        try {
+          const backup = JSON.parse(String(reader.result))
+
+          const importedWorkouts = Array.isArray(backup)
+            ? backup
+            : backup.workouts
+
+          if (
+            !Array.isArray(importedWorkouts) ||
+            !importedWorkouts.every(
+              (workout: Workout) =>
+                typeof workout.id === 'string' &&
+                typeof workout.date === 'string' &&
+                Array.isArray(workout.muscleGroups) &&
+                workout.muscleGroups.every(
+                  (group: unknown) => typeof group === 'string',
+                ) &&
+                typeof workout.notes === 'string',
+            )
+          ) {
+            throw new Error('Invalid backup file.')
+          }
+
+          setWorkouts(importedWorkouts)
+          resolve()
+        } catch {
+          reject(new Error('Invalid backup file.'))
+        }
+      }
+
+      reader.onerror = () => reject(new Error('Could not read file.'))
+      reader.readAsText(file)
+    })
+  }
+
   return {
     workouts,
     saveWorkout,
     deleteWorkout,
     getWorkoutByDate,
+    exportBackup,
+    importBackup,
   }
 }

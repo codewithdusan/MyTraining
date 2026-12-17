@@ -1,16 +1,8 @@
-
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 
-interface Workout {
-  id: string
-  date: string
-  muscleGroups: string[]
-  notes: string
-}
-
 interface MiniCalendarProps {
-  workouts: Workout[]
+  trainingDates: string[]
   onOpenCalendar: (date: string) => void
 }
 
@@ -22,7 +14,10 @@ function getDateKey(date: Date) {
   return `${year}-${month}-${day}`
 }
 
-function MiniCalendar({ workouts, onOpenCalendar }: MiniCalendarProps) {
+function MiniCalendar({
+  trainingDates,
+  onOpenCalendar,
+}: MiniCalendarProps) {
   const today = new Date()
 
   const [currentMonth, setCurrentMonth] = useState(
@@ -108,10 +103,7 @@ function MiniCalendar({ workouts, onOpenCalendar }: MiniCalendarProps) {
           const dateKey = getDateKey(date)
 
           const isToday = dateKey === getDateKey(today)
-
-          const hasWorkout = workouts.some(
-            (workout) => workout.date === dateKey,
-          )
+          const hasWorkout = trainingDates.includes(dateKey)
 
           return (
             <button
@@ -124,7 +116,7 @@ function MiniCalendar({ workouts, onOpenCalendar }: MiniCalendarProps) {
               onClick={() => onOpenCalendar(dateKey)}
               title={
                 hasWorkout
-                  ? 'Gym training recorded'
+                  ? 'Training recorded'
                   : `Open calendar for ${day}`
               }
             >

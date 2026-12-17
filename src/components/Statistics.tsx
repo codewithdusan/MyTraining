@@ -1,3 +1,4 @@
+
 import {
   Activity,
   CalendarDays,
@@ -6,9 +7,12 @@ import {
   Trophy,
 } from 'lucide-react'
 import type { Workout } from '../types/Workout'
+import type { PushUpWorkout, AbsWorkout } from '../types/HomeTraining'
 
 interface StatisticsProps {
   workouts: Workout[]
+  pushUpWorkouts: PushUpWorkout[]
+  absWorkouts: AbsWorkout[]
 }
 
 const muscleGroups = [
@@ -41,7 +45,11 @@ function getDateKey(date: Date) {
   return `${year}-${month}-${day}`
 }
 
-function Statistics({ workouts }: StatisticsProps) {
+function Statistics({
+  workouts,
+  pushUpWorkouts,
+  absWorkouts,
+}: StatisticsProps) {
   const today = new Date()
   const todayKey = getDateKey(today)
 
@@ -55,14 +63,21 @@ function Statistics({ workouts }: StatisticsProps) {
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1)
   const monthStartKey = getDateKey(monthStart)
 
-  const weeklyWorkouts = workouts.filter(
-    (workout) =>
-      workout.date >= weekStartKey && workout.date <= todayKey,
+  const allWorkoutDates = [
+    ...workouts.map((workout) => workout.date),
+    ...pushUpWorkouts.map((workout) => workout.date),
+    ...absWorkouts.map((workout) => workout.date),
+  ]
+
+  const totalWorkouts =
+    workouts.length + pushUpWorkouts.length + absWorkouts.length
+
+  const weeklyWorkouts = allWorkoutDates.filter(
+    (date) => date >= weekStartKey && date <= todayKey,
   )
 
-  const monthlyWorkouts = workouts.filter(
-    (workout) =>
-      workout.date >= monthStartKey && workout.date <= todayKey,
+  const monthlyWorkouts = allWorkoutDates.filter(
+    (date) => date >= monthStartKey && date <= todayKey,
   )
 
   const getMuscleCounts = (records: Workout[]) =>
@@ -81,7 +96,12 @@ function Statistics({ workouts }: StatisticsProps) {
     1,
   )
 
-  const monthlyMuscleCounts = getMuscleCounts(monthlyWorkouts)
+  const monthlyGymWorkouts = workouts.filter(
+    (workout) =>
+      workout.date >= monthStartKey && workout.date <= todayKey,
+  )
+
+  const monthlyMuscleCounts = getMuscleCounts(monthlyGymWorkouts)
 
   const mostTrainedMuscle = [...muscleCounts].sort(
     (a, b) => b.count - a.count,
@@ -100,7 +120,7 @@ function Statistics({ workouts }: StatisticsProps) {
     return {
       key: dateKey,
       day: date.toLocaleDateString('en-GB', { weekday: 'short' }),
-      count: workouts.filter((workout) => workout.date === dateKey).length,
+      count: allWorkoutDates.filter((workoutDate) => workoutDate === dateKey).length,
       isToday: dateKey === todayKey,
     }
   })
@@ -118,8 +138,8 @@ function Statistics({ workouts }: StatisticsProps) {
             <Dumbbell size={21} />
           </div>
           <span>Total Workouts</span>
-          <strong>{workouts.length}</strong>
-          <small>All recorded gym sessions</small>
+          <strong>{totalWorkouts}</strong>
+          <small>All recorded training sessions</small>
         </article>
 
         <article className="statistics-card">
@@ -151,13 +171,13 @@ function Statistics({ workouts }: StatisticsProps) {
             <div>
               <small>This Month</small>
               <strong>
-                {monthlyWorkouts.length > 0 &&
+                {monthlyGymWorkouts.length > 0 &&
                 mostTrainedMuscleThisMonth.count > 0
                   ? mostTrainedMuscleThisMonth.englishName
                   : '—'}
               </strong>
               <span>
-                {monthlyWorkouts.length > 0
+                {monthlyGymWorkouts.length > 0
                   ? `${mostTrainedMuscleThisMonth.count} sessions`
                   : 'No data yet'}
               </span>
@@ -222,7 +242,7 @@ function Statistics({ workouts }: StatisticsProps) {
           <div className="statistics-panel-heading">
             <div>
               <h2>Muscle Groups</h2>
-              <p>Training frequency by muscle group</p>
+              <p>Gym training frequency by muscle group</p>
             </div>
           </div>
 
@@ -248,12 +268,12 @@ function Statistics({ workouts }: StatisticsProps) {
         </article>
       </div>
 
-      {workouts.length === 0 && (
+      {totalWorkouts === 0 && (
         <div className="statistics-empty">
           <Dumbbell size={25} />
           <h3>Your statistics will appear here</h3>
           <p>
-            Record your first gym workout to start tracking your progress.
+            Record your first workout to start tracking your progress.
           </p>
         </div>
       )}
